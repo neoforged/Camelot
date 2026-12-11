@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.GenericEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.events.message.MessageUpdateEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.neoforged.camelot.Bot;
@@ -118,10 +119,16 @@ public class ScamMessageHandler implements Runnable, EventListener {
 
     @Override
     public void onEvent(GenericEvent gevent) {
-        if (gevent instanceof MessageReceivedEvent event) {
-            if (!event.isFromGuild() || event.getAuthor().isBot()) return;
-            if (!scannedChannels.get(event.getGuild()).test(event.getChannel())) return;
-            messages.offer(event.getMessage());
+        switch (gevent) {
+            case MessageReceivedEvent event -> considerMessage(event.getMessage());
+            case MessageUpdateEvent event -> considerMessage(event.getMessage());
+            default -> {}
         }
+    }
+
+    private void considerMessage(Message message) {
+        if (!message.getChannelType().isGuild() || message.getAuthor().isBot()) return;
+        if (!scannedChannels.get(message.getGuild()).test(message.getChannel())) return;
+        messages.offer(message);
     }
 }

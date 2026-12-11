@@ -113,8 +113,8 @@ export const guild: Guild;
 export const channel: Channel;
 export const options: Options.Builder;
 
-export function reply(text: string);
-export function replyEmbed(embed: ListOrOne<Embeds.Embed>);
+export function reply(text: string): void;
+export function replyEmbed(embed: ListOrOne<Embeds.Embed>): void;
 
 export type ListOrOne<T> = T | T[];
 export function catchUndefined<T>(f: () => T): T | null;
